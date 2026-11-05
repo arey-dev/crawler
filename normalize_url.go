@@ -3,19 +3,19 @@ package main
 import(
 	"strings"
   "net/url"
-	"errors"
+	"fmt"
 )
 
-func normalizeURL(u string) (string, error) {
+func normalizeURL(rawURL string) (string, error) {
 
-	if res, err := url.Parse(u); err != nil || res.Hostname() == "" {
-		return "", errors.New("Couldn't parse URL")
+	parsedURL, err := url.Parse(rawURL)
+	if err != nil {
+		return "", fmt.Errorf("couldn't parse URL: %w", err)
 	}
 
-	u = strings.ToLower(u)
-	u = strings.TrimPrefix(u, "https://")
-	u = strings.TrimPrefix(u, "http://")
-	u = strings.TrimRight(u, "/")
+	fullPath := parsedURL.Host + parsedURL.Path
+	fullPath = strings.ToLower(fullPath)
+	fullPath = strings.TrimRight(fullPath, "/")
 
-	return u, nil
+	return fullPath, nil
 }
