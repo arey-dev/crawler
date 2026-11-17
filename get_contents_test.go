@@ -115,11 +115,11 @@ func TestGetURLsFromHTMLAbsolute(t *testing.T) {
 	inputURL := "https://crawler-test.com"
 	inputBody := `<html><body><a href="https://crawler-test.com"><span>Boot.dev</span></a></body></html>`
 
-    baseURL, err := url.Parse(inputURL)
-    if err != nil {
-        t.Errorf("couldn't parse input URL: %v", err)
-        return
-    }
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
 
 	actual, err := getURLsFromHTML(inputBody, baseURL)
 	if err != nil {
@@ -132,15 +132,93 @@ func TestGetURLsFromHTMLAbsolute(t *testing.T) {
 	}
 }
 
+func TestGetURLsFromHTMLRelative(t *testing.T) {
+	inputURL := "https://crawler-test.com"
+	inputBody := `<html><body><a href="/page-one"><span>Boot.dev</span></a></body></html>`
+
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
+
+	actual, err := getURLsFromHTML(inputBody, baseURL)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	expected := []string{"https://crawler-test.com/page-one"}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("expected %v, got %v", expected, actual)
+	}
+}
+
+func TestGetURLsFromHTMLNestedUrls(t *testing.T) {
+	inputURL := "https://crawler-test.com"
+	inputBody := `<html>
+									<body>
+										<a href="/page-one"><span>Boot.dev</span></a>
+										<main>
+											<a href="https://crawler-test.com"><span>Boot.dev</span></a>
+										</main>
+									</body>
+								</html>`
+
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
+
+	actual, err := getURLsFromHTML(inputBody, baseURL)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	expected := []string{"https://crawler-test.com/page-one", "https://crawler-test.com"}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("expected %v, got %v", expected, actual)
+	}
+}
+
+func TestGetURLsFromHTMLMissing(t *testing.T) {
+	inputURL := "https://crawler-test.com"
+	inputBody := `<html>
+									<body>
+										<a href="/page-one"><span>Boot.dev</span></a>
+										<main>
+											<a href="https://crawler-test.com"><span>Boot.dev</span></a>
+											<a href=""><span>Boot.dev</span></a>
+										</main>
+									</body>
+								</html>`
+
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
+
+	actual, err := getURLsFromHTML(inputBody, baseURL)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	expected := []string{"https://crawler-test.com/page-one", "https://crawler-test.com"}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("expected %v, got %v", expected, actual)
+	}
+}
+
 func TestGetImagesFromHTMLRelative(t *testing.T) {
 	inputURL := "https://crawler-test.com"
 	inputBody := `<html><body><img src="/logo.png" alt="Logo"></body></html>`
 
-    baseURL, err := url.Parse(inputURL)
-    if err != nil {
-        t.Errorf("couldn't parse input URL: %v", err)
-        return
-    }
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
 
 	actual, err := getImagesFromHTML(inputBody, baseURL)
 	if err != nil {
@@ -148,6 +226,57 @@ func TestGetImagesFromHTMLRelative(t *testing.T) {
 	}
 
 	expected := []string{"https://crawler-test.com/logo.png"}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("expected %v, got %v", expected, actual)
+	}
+}
+
+func TestGetImagesFromHTMLMissing(t *testing.T) {
+	inputURL := "https://crawler-test.com"
+	inputBody := `<html><body><img src="" alt="Logo"></body></html>`
+
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
+
+	actual, err := getImagesFromHTML(inputBody, baseURL)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	expected := []string{}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("expected %v, got %v", expected, actual)
+	}
+}
+
+func TestGetImagesFromHTMLNested(t *testing.T) {
+	inputURL := "https://crawler-test.com"
+	inputBody := `<html>
+									<body>
+										<img src="/logo.png" alt="Logo">
+										<img src="" alt="Logo">
+										<main>
+											<img src="https://crawler-test.com/logo.png" alt="Logo">
+										</main>
+									</body>
+								</html>`
+
+
+	baseURL, err := url.Parse(inputURL)
+	if err != nil {
+			t.Errorf("couldn't parse input URL: %v", err)
+			return
+	}
+
+	actual, err := getImagesFromHTML(inputBody, baseURL)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	expected := []string{"https://crawler-test.com/logo.png", "https://crawler-test.com/logo.png"}
 	if !reflect.DeepEqual(actual, expected) {
 		t.Errorf("expected %v, got %v", expected, actual)
 	}

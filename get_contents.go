@@ -41,10 +41,46 @@ func getFirstParagraphFromHTML(html string) string {
 }
 
 
-func getURLsFromHTML(htmlBody string, baseUrl *url.URL) ([]string, error) {
-	return []string{}, nil
+func getURLsFromHTML(htmlBody string, baseURL *url.URL) ([]string, error) {
+	urls := make([]string, 0)
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(htmlBody))
+
+	if err != nil {
+		return []string{}, err
+	}
+
+	doc.Find("a[href]").Each(func(_ int, s *goquery.Selection) {
+		href, _ := s.Attr("href")
+		parsedHref, err := url.Parse(href)
+
+		if err == nil && href != ""  {
+			resolved := baseURL.ResolveReference(parsedHref)
+			urls = append(urls, resolved.String())
+		}
+	})
+
+
+	return urls, nil
 }
 
 func getImagesFromHTML(htmlBody string, baseURL *url.URL) ([]string, error) {
-	return []string{}, nil
+	urls := make([]string, 0)
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(htmlBody))
+
+	if err != nil {
+		return []string{}, err
+	}
+
+	doc.Find("img[src]").Each(func(_ int, s *goquery.Selection) {
+		src, _ := s.Attr("src")
+		parsedSrc, err := url.Parse(src)
+
+		if err == nil && src != ""  {
+			resolved := baseURL.ResolveReference(parsedSrc)
+			urls = append(urls, resolved.String())
+		}
+	})
+
+
+	return urls, nil
 }
