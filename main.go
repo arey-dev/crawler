@@ -19,12 +19,12 @@ func main() {
 
 	baseURL := os.Args[1]
 	fmt.Printf("starting crawl of : %s\n", baseURL)
-	html, err := getHTML(baseURL)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
+	pages := make(map[string]int)
+	crawlPage(baseURL, baseURL, pages)
+
+	for page, count := range pages {
+		fmt.Printf("Page: %s, Count: %d\n", page, count)
 	}
-	fmt.Println(html)
 }
 
 
