@@ -10,7 +10,7 @@ func normalizeURL(rawURL string) (string, error) {
 
 	parsedURL, err := url.Parse(rawURL)
 	if err != nil {
-		return "", fmt.Errorf("couldn't parse URL: %w", err)
+		return "", fmt.Errorf("couldn't normalize URL: %w", err)
 	}
 
 	fullPath := parsedURL.Host + parsedURL.Path
