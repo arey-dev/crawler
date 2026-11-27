@@ -58,10 +58,9 @@ func main() {
 	cfg.wg.Wait()
 
 
-	fmt.Printf("%d pages crawled:\n", len(cfg.pages))
-	for page := range cfg.pages {
-		fmt.Printf("- %v\n", page,)
-	}
+	filename := "report.json"
+	writeJSONReport(cfg.pages, filename)
+	fmt.Printf("report saved in %q\n", filename)
 }
 
 
