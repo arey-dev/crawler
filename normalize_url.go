@@ -1,16 +1,16 @@
 package main
 
-import(
-	"strings"
-  "net/url"
+import (
 	"fmt"
+	"net/url"
+	"strings"
 )
 
 func normalizeURL(rawURL string) (string, error) {
 
 	parsedURL, err := url.Parse(rawURL)
 	if err != nil {
-		return "", fmt.Errorf("couldn't normalize URL: %w", err)
+		return "", fmt.Errorf("couldn't parse URL: %w", err)
 	}
 
 	fullPath := parsedURL.Host + parsedURL.Path

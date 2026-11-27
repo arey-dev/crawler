@@ -1,8 +1,8 @@
 package main
 
-import(
-	"testing"
+import (
 	"strings"
+	"testing"
 )
 
 func TestNormalizeURL(t *testing.T) {
@@ -10,7 +10,7 @@ func TestNormalizeURL(t *testing.T) {
 		name          string
 		inputURL      string
 		expected      string
-	  errorContains string
+		errorContains string
 	}{
 		{
 			name: "remove scheme",
